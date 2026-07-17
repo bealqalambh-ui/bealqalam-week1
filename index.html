@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ملخص الأسبوع — بالقلم</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Tajawal',Arial,sans-serif;direction:rtl;background:#F0EDE6;min-height:100vh;}
+.app-topbar{background:#1a1a1a;padding:12px 22px;display:flex;align-items:center;justify-content:space-between;border-bottom:3px solid #C9A84C;}
+.app-topbar img{height:40px;object-fit:contain;}
+.app-topbar-left{display:flex;align-items:center;gap:8px;}
+.tab-btn{background:none;border:1px solid #555;border-radius:8px;padding:6px 12px;font-family:'Tajawal',Arial;font-size:12px;color:#aaa;cursor:pointer;transition:all .2s;}
+.tab-btn.active{background:#C9A84C;color:#1a1a1a;border-color:#C9A84C;font-weight:700;}
+.main{max-width:640px;margin:0 auto;padding:24px 16px 80px;}
+.page{display:none;}.page.active{display:block;}
+.card{background:#fff;border:1px solid #e0d5be;border-radius:12px;padding:20px;margin-bottom:14px;}
+.clabel{font-size:11px;font-weight:700;color:#8B6914;letter-spacing:.06em;text-transform:uppercase;margin-bottom:12px;padding-bottom:7px;border-bottom:1px solid #f0e8d0;}
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:12px;}
+.field:last-child{margin-bottom:0;}
+.field label{font-size:12px;color:#666;font-weight:500;}
+.field input,.field select,.field textarea{font-family:'Tajawal',Arial;font-size:14px;direction:rtl;background:#F8F6F0;border:1px solid #ddd;border-radius:8px;padding:9px 11px;color:#1a1a1a;transition:border-color .2s;}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:#C9A84C;}
+.field textarea{resize:vertical;line-height:1.9;}
+.toggle{display:flex;border:1px solid #C9A84C;border-radius:10px;overflow:hidden;margin-bottom:16px;}
+.tbtn{flex:1;padding:10px;border:none;background:#fff;color:#666;font-size:14px;font-family:'Tajawal',Arial;cursor:pointer;font-weight:500;}
+.tbtn:first-child{border-left:1px solid #C9A84C;}
+.tbtn.on{background:#1a1a1a;color:#C9A84C;}
+.dates-row{display:grid;grid-template-columns:1fr 1fr;gap:11px;}
+.search-input{width:100%;font-family:'Tajawal',Arial;font-size:14px;direction:rtl;background:#F8F6F0;border:1px solid #ddd;border-radius:8px;padding:9px 11px;color:#1a1a1a;margin-bottom:8px;}
+.search-input:focus{outline:none;border-color:#C9A84C;}
+.student-list{max-height:180px;overflow-y:auto;border:1px solid #e0d5be;border-radius:8px;background:#fff;}
+.student-item{padding:10px 14px;font-size:14px;cursor:pointer;border-bottom:.5px solid #f0ead8;color:#333;}
+.student-item:last-child{border-bottom:none;}
+.student-item:hover{background:#fdf8ec;}
+.student-item.selected{background:#1a1a1a;color:#C9A84C;font-weight:600;}
+.selected-display{font-size:13px;color:#8B6914;font-weight:600;padding:8px 12px;background:#fdf8ec;border-radius:8px;margin-top:8px;display:none;}
+.hint-box{background:#f0f7ff;border:1px solid #b3d4f5;border-radius:10px;padding:12px 16px;margin-bottom:14px;font-size:12px;color:#1a5a8a;line-height:1.8;}
+.hint-box strong{color:#0d4070;}
+.genbtn{width:100%;padding:13px;background:#1a1a1a;color:#C9A84C;border:none;border-radius:12px;font-family:'Tajawal',Arial;font-size:15px;font-weight:700;cursor:pointer;transition:opacity .2s;margin-top:4px;}
+.genbtn:hover{opacity:.85;}
+.genbtn:disabled{opacity:.4;cursor:not-allowed;}
+.preview-section{display:none;margin-top:24px;}
+.preview-actions{display:flex;gap:10px;margin-bottom:14px;}
+.btn-back{background:#fff;color:#1a1a1a;border:1px solid #ddd;border-radius:8px;padding:9px 18px;font-family:'Tajawal',Arial;font-size:13px;font-weight:600;cursor:pointer;flex:1;}
+.btn-pdf{background:#C9A84C;color:#1a1a1a;border:none;border-radius:8px;padding:9px 18px;font-family:'Tajawal',Arial;font-size:14px;font-weight:700;cursor:pointer;flex:2;}
+.summary-card{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 6px 28px rgba(0,0,0,.12);border:1px solid #e0d5be;}
+.sc-header{background:#fff;padding:16px 22px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #f0e8d0;}
+.sc-header-title{font-size:18px;font-weight:800;color:#1a1a1a;}
+.sc-header-title span{color:#C9A84C;}
+.sc-header-left{display:flex;align-items:center;gap:12px;direction:ltr;}
+.sc-header-logo img{height:48px;object-fit:contain;display:block;}
+.sc-header-contact{display:flex;flex-direction:column;gap:5px;}
+.sc-header-contact span{font-size:12px;color:#555;direction:ltr;display:flex;align-items:center;gap:5px;}
+.sc-gold{height:4px;background:linear-gradient(90deg,#8B6914,#C9A84C,#F0D080,#C9A84C,#8B6914);}
+.sc-body{background:#fff;padding:28px 32px;}
+.sc-title{font-size:26px;font-weight:800;color:#1a1a1a;text-align:center;padding-bottom:14px;border-bottom:2px solid #C9A84C;margin-bottom:16px;}
+.sc-meta{font-size:18px;font-weight:600;color:#333;text-align:center;line-height:2;}
+.sc-bullet{font-size:15px;color:#1a1a1a;line-height:2.3;text-align:right;}
+
+/* ── Teacher input page ── */
+.teacher-hero{background:#1a1a1a;border-radius:12px;padding:20px;margin-bottom:16px;text-align:center;}
+.teacher-hero p:first-child{font-size:18px;font-weight:700;color:#C9A84C;margin-bottom:4px;}
+.teacher-hero p:last-child{font-size:13px;color:#888;}
+.success-msg{background:#e8f5e9;border:1px solid #a5d6a7;border-radius:10px;padding:14px 18px;text-align:center;font-size:15px;color:#2e7d32;font-weight:600;display:none;margin-bottom:14px;}
+
+/* ── Staff inbox page ── */
+.inbox-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.inbox-title{font-size:15px;font-weight:700;color:#1a1a1a;}
+.btn-refresh{background:none;border:1px solid #C9A84C;border-radius:8px;padding:6px 14px;font-family:'Tajawal',Arial;font-size:12px;color:#8B6914;cursor:pointer;}
+.week-filter{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;}
+.week-chip{background:#fff;border:1px solid #e0d5be;border-radius:20px;padding:5px 14px;font-size:12px;color:#666;cursor:pointer;font-family:'Tajawal',Arial;}
+.week-chip.active{background:#1a1a1a;color:#C9A84C;border-color:#1a1a1a;}
+.lesson-card{background:#fff;border:1px solid #e0d5be;border-radius:10px;padding:14px 16px;margin-bottom:10px;}
+.lesson-card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.lesson-group{font-size:14px;font-weight:700;color:#1a1a1a;}
+.lesson-date{font-size:12px;color:#888;}
+.lesson-text{font-size:13px;color:#444;line-height:1.8;border-top:1px solid #f0e8d0;padding-top:8px;margin-top:4px;}
+.lesson-hw{font-size:12px;color:#8B6914;background:#fdf8ec;border-radius:6px;padding:5px 10px;margin-top:6px;display:inline-block;}
+.group-summary{background:#fdf8ec;border:1px solid #e8d88a;border-radius:10px;padding:14px 16px;margin-bottom:10px;}
+.group-summary-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.group-summary-name{font-size:14px;font-weight:700;color:#8B6914;}
+.btn-copy-group{background:#1a1a1a;color:#C9A84C;border:none;border-radius:6px;padding:5px 12px;font-family:'Tajawal',Arial;font-size:12px;cursor:pointer;}
+.group-summary-text{font-size:13px;color:#444;line-height:1.9;white-space:pre-wrap;}
+.empty-state{text-align:center;padding:40px 20px;color:#aaa;font-size:14px;}
+
+/* ── Management page ── */
+.sync-bar{background:#fdf8ec;border:1px solid #C9A84C;border-radius:8px;padding:10px 14px;font-size:12px;color:#8B6914;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;}
+.btn-sync{background:#C9A84C;color:#1a1a1a;border:none;border-radius:6px;padding:6px 12px;font-family:'Tajawal',Arial;font-size:12px;font-weight:700;cursor:pointer;}
+.mgmt-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.mgmt-title{font-size:14px;font-weight:700;color:#1a1a1a;}
+.btn-add-item{background:#1a1a1a;color:#C9A84C;border:none;border-radius:8px;padding:6px 12px;font-family:'Tajawal',Arial;font-size:12px;font-weight:600;cursor:pointer;}
+.item-row{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;background:#F8F6F0;border:1px solid #e0d5be;border-radius:8px;margin-bottom:6px;}
+.item-row-name{font-size:13px;color:#1a1a1a;flex:1;}
+.item-row-actions{display:flex;gap:5px;}
+.btn-edit{background:#fdf8ec;color:#8B6914;border:1px solid #C9A84C;border-radius:6px;padding:3px 9px;font-family:'Tajawal',Arial;font-size:11px;cursor:pointer;}
+.btn-del{background:#fff0f0;color:#c00;border:1px solid #ffaaaa;border-radius:6px;padding:3px 9px;font-family:'Tajawal',Arial;font-size:11px;cursor:pointer;}
+
+/* Modal */
+.modal-overlay{position:absolute;inset:0;background:rgba(0,0,0,.5);z-index:200;display:none;align-items:flex-start;justify-content:center;padding-top:60px;min-height:400px;}
+.modal-overlay.open{display:flex;}
+.modal{background:#fff;border-radius:14px;padding:24px;width:90%;max-width:400px;direction:rtl;}
+.modal h3{font-size:16px;font-weight:700;color:#1a1a1a;margin-bottom:16px;}
+.modal-actions{display:flex;gap:8px;margin-top:16px;}
+.modal-actions button{flex:1;padding:10px;border-radius:8px;font-family:'Tajawal',Arial;font-size:14px;font-weight:600;cursor:pointer;border:none;}
+.btn-cancel{background:#F0EDE6;color:#666;}
+.btn-save-modal{background:#1a1a1a;color:#C9A84C;}
+</style>
+</head>
+<body>
+
+<div style="position:relative">
+
+<div class="app-topbar">
+  <img src="data:image/png;base64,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" alt="بالقلم"/>
+  <div class="app-topbar-left">
+    <button class="tab-btn active" onclick="showPage('teacher',this)">✏️ معلمة</button>
+    <button class="tab-btn" onclick="showPage('staff',this)">📋 موظفة</button>
+    <button class="tab-btn" onclick="showPage('summary',this)">📄 ملخص</button>
+    <button class="tab-btn" onclick="showPage('manage',this)">⚙️</button>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <h3 id="modal-title">إضافة</h3>
+    <div class="field">
+      <label id="modal-label">الاسم</label>
+      <input type="text" id="modal-input" placeholder="اكتبي الاسم..."/>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">إلغاء</button>
+      <button class="btn-save-modal" onclick="saveModal()">✓ حفظ</button>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+
+<!-- ══ PAGE: TEACHER ══ -->
+<div class="page active" id="page-teacher">
+  <div class="teacher-hero">
+    <p>أكاديمية بالقلم</p>
+    <p>سجّلي ملخص الحصة بعد كل درس</p>
+  </div>
+
+  <div class="success-msg" id="teacher-success">✓ تم حفظ الملخص بنجاح!</div>
+
+  <div class="card">
+    <div class="clabel">معلومات الحصة</div>
+    <div class="field">
+      <label>المجموعة / الطالب</label>
+      <select id="t-group">
+        <option value="">— اختاري —</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>تاريخ الحصة</label>
+      <input type="date" id="t-date"/>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="clabel">ملخص الحصة</div>
+    <div class="field">
+      <label>ما تم شرحه (اكتبي بأي أسلوب)</label>
+      <textarea id="t-content" rows="8" placeholder="مثال: راجعنا الحروف السابقة، شرحنا حرف الخاء وكتابته، مارسنا القراءة..."></textarea>
+    </div>
+    <div class="field">
+      <label>الواجب (اتركيه فارغاً إن لم يكن هناك واجب)</label>
+      <input type="text" id="t-hw" placeholder="مثال: كتابة حرف الخاء مرتين..."/>
+    </div>
+  </div>
+
+  <button class="genbtn" onclick="saveLesson()">إرسال الملخص ←</button>
+</div>
+
+<!-- ══ PAGE: STAFF INBOX ══ -->
+<div class="page" id="page-staff">
+  <div class="inbox-header">
+    <div class="inbox-title">ملخصات الأسبوع</div>
+    <button class="btn-refresh" onclick="loadInbox()">↻ تحديث</button>
+  </div>
+
+  <div class="week-filter" id="week-filter"></div>
+
+  <div id="inbox-content">
+    <div class="empty-state">جاري التحميل...</div>
+  </div>
+
+  <div id="grouped-content" style="margin-top:20px;display:none">
+    <div style="font-size:13px;font-weight:700;color:#8B6914;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid #e0d5be;">ملخصات مجمعة جاهزة للنسخ ← ChatGPT</div>
+    <div id="grouped-list"></div>
+  </div>
+</div>
+
+<!-- ══ PAGE: SUMMARY ══ -->
+<div class="page" id="page-summary">
+  <div class="toggle">
+    <button class="tbtn on" id="btn-grp" onclick="setType('group')">👥 مجموعة</button>
+    <button class="tbtn" id="btn-priv" onclick="setType('private')">👤 خصوصي</button>
+  </div>
+  <div class="card" id="group-card">
+    <div class="clabel">المجموعة</div>
+    <div class="field">
+      <label>اختاري المجموعة</label>
+      <select id="group-select"><option value="">— اختاري —</option></select>
+    </div>
+  </div>
+  <div class="card" id="private-card" style="display:none">
+    <div class="clabel">الطالب</div>
+    <input class="search-input" type="text" id="student-search" placeholder="🔍 ابحثي باسم الطالب..." oninput="filterStudents()"/>
+    <div class="student-list" id="student-list"></div>
+    <div class="selected-display" id="selected-display"></div>
+  </div>
+  <div class="card">
+    <div class="clabel">تواريخ الأسبوع</div>
+    <div class="dates-row">
+      <div class="field"><label>من</label><input type="text" id="dfrom" placeholder="10 مايو"/></div>
+      <div class="field"><label>إلى</label><input type="text" id="dto" placeholder="14 مايو"/></div>
+    </div>
+  </div>
+  <div class="hint-box">
+    <strong>بعد تعديل ChatGPT:</strong> انسخي النص المعدّل وألصقيه هنا ↓
+  </div>
+  <div class="card">
+    <div class="clabel">الملخص (بعد تعديل ChatGPT)</div>
+    <div class="field">
+      <textarea id="content" rows="10" placeholder="الصقي هنا النص بعد تعديله..."></textarea>
+    </div>
+  </div>
+  <button class="genbtn" onclick="generate()">✨ توليد البطاقة</button>
+  <div class="preview-section" id="preview-section">
+    <div class="preview-actions">
+      <button class="btn-back" onclick="goBack()">← تعديل</button>
+      <button class="btn-pdf" id="btn-pdf" onclick="savePDF()">⬇ حفظ PDF</button>
+    </div>
+    <div class="summary-card" id="summary-card">
+      <div class="sc-header">
+        <div class="sc-header-title">أكاديمية <span>بالقلم</span></div>
+        <div class="sc-header-left">
+          <div class="sc-header-contact">
+            <span>📞 37669899</span>
+            <span>📸 @Bealqalam</span>
+          </div>
+          <div class="sc-header-logo">
+            <img src="data:image/png;base64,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" alt="بالقلم"/>
+          </div>
+        </div>
+      </div>
+      <div class="sc-gold"></div>
+      <div class="sc-body" id="sc-body"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PAGE: MANAGE ══ -->
+<div class="page" id="page-manage">
+  <div class="sync-bar">
+    <span id="sync-status">☁️ الإدارة</span>
+    <button class="btn-sync" onclick="syncAll()">⬆ حفظ على السحابة</button>
+  </div>
+  <div class="card">
+    <div class="mgmt-header">
+      <div class="mgmt-title">👥 المجموعات</div>
+      <button class="btn-add-item" onclick="openModal('group','add')">+ إضافة</button>
+    </div>
+    <div id="groups-list"></div>
+  </div>
+  <div class="card">
+    <div class="mgmt-header">
+      <div class="mgmt-title">👤 الطلاب الخصوصي</div>
+      <button class="btn-add-item" onclick="openModal('student','add')">+ إضافة</button>
+    </div>
+    <input class="search-input" type="text" id="mgmt-search" placeholder="🔍 بحث..." oninput="renderMgmtStudents()" style="margin-bottom:8px"/>
+    <div id="students-list"></div>
+  </div>
+</div>
+
+</div><!-- main -->
+</div><!-- position:relative -->
+
+<script>
+const SUPA_URL='https://kfxdslytyicueybljnsa.supabase.co';
+const SUPA_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtmeGRzbHl0eWljdWV5YmxqbnNhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzgzNzkxODgsImV4cCI6MjA5Mzk1NTE4OH0.R-MAI7C1w0XAVt7lU_Ug5jkiH8fKTLQbpapdyPjl0xY';
+const HDR={'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY,'Content-Type':'application/json'};
+
+let groups=["المستوى الأول","المستوى الثاني (2)","المستوى الثاني (3)","المستوى الثاني (4)","المستوى الثاني (5)","المستوى الثالث (1)","المستوى الثالث (2)","المستوى الثالث (3)","المستوى الرابع","المستوى الخامس","المستوى السادس","تهيئة الصف الأول"];
+let privateStudents=["آمنة القطري","السيد ناصر يوسف","حسين جعفر سلمان","حسين علي الشهابي","حسين علي ناصر","حياة - أميرة","خولة يوسف القصاب","دانة سرحان","دانيا وجيه ايمن","زهراء السيد سماعيل","زهراء سرحان","سامر - داليا","سيد حسين","سيد عباس مجيد","عباس","فيصل محسن الأنصاري","ليا حسين","محسن مهدي","محمد فخراوي","مريم عبدالله القصاب","ميرال وجيه ايمن","نوح عيسى","إلياس","علي حسن","علي حسين محمد","علي رضا","فارس عبد الهادي","محسن","مريم"];
+let lessons=[];
+let selectedWeek='';
+let summaryType='group';
+let selectedStudent='';
+let modalMode='';let editIndex=-1;
+
+// ── Supabase ──
+async function sbGet(key){
+  try{
+    const r=await fetch(`${SUPA_URL}/rest/v1/bealqalam_data?key=eq.${encodeURIComponent(key)}&select=value`,{headers:HDR});
+    const rows=await r.json();
+    if(!rows||!rows[0])return null;
+    return JSON.parse(rows[0].value);
+  }catch{return null;}
+}
+async function sbSet(key,value){
+  try{
+    const r=await fetch(`${SUPA_URL}/rest/v1/bealqalam_data`,{method:'POST',headers:{...HDR,'Prefer':'resolution=merge-duplicates'},body:JSON.stringify({key,value:JSON.stringify(value)})});
+    return r.ok;
+  }catch{return false;}
+}
+
+// ── Init ──
+async function init(){
+  const [g,s,ls]=await Promise.all([sbGet('summary_groups'),sbGet('summary_students'),sbGet('lessons')]);
+  if(g&&Array.isArray(g))groups=g;
+  if(s&&Array.isArray(s))privateStudents=s;
+  if(ls&&Array.isArray(ls))lessons=ls;
+  buildAllSelects();
+  // set today's date
+  document.getElementById('t-date').value=new Date().toISOString().split('T')[0];
+}
+
+function buildAllSelects(){
+  // teacher select
+  const ts=document.getElementById('t-group');
+  ts.innerHTML='<option value="">— اختاري —</option>';
+  [...groups,...privateStudents].forEach(g=>{const o=document.createElement('option');o.value=g;o.textContent=g;ts.appendChild(o);});
+  // summary group select
+  const gs=document.getElementById('group-select');
+  const cur=gs.value;
+  gs.innerHTML='<option value="">— اختاري —</option>';
+  groups.forEach(g=>{const o=document.createElement('option');o.value=g;o.textContent=g;if(g===cur)o.selected=true;gs.appendChild(o);});
+  // private list
+  filterStudents();
+}
+
+// ── Pages ──
+function showPage(p,btn){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(x=>x.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  if(btn)btn.classList.add('active');
+  if(p==='staff')loadInbox();
+  if(p==='manage'){renderMgmtGroups();renderMgmtStudents();}
+}
+
+// ── Teacher ──
+async function saveLesson(){
+  const group=document.getElementById('t-group').value.trim();
+  const date=document.getElementById('t-date').value;
+  const content=document.getElementById('t-content').value.trim();
+  const hw=document.getElementById('t-hw').value.trim();
+  if(!group){alert('اختاري المجموعة أو الطالب');return;}
+  if(!content){alert('اكتبي ملخص الحصة');return;}
+  const lesson={id:Date.now(),group,date,content,hw,week:getWeekKey(date)};
+  lessons.push(lesson);
+  await sbSet('lessons',lessons);
+  document.getElementById('t-content').value='';
+  document.getElementById('t-hw').value='';
+  document.getElementById('t-group').value='';
+  const s=document.getElementById('teacher-success');
+  s.style.display='block';
+  setTimeout(()=>s.style.display='none',3000);
+}
+
+function getWeekKey(dateStr){
+  const d=new Date(dateStr);
+  const day=d.getDay();
+  const sun=new Date(d);sun.setDate(d.getDate()-day);
+  const sat=new Date(sun);sat.setDate(sun.getDate()+6);
+  return sun.toLocaleDateString('ar-BH',{day:'numeric',month:'short'})+' – '+sat.toLocaleDateString('ar-BH',{day:'numeric',month:'short'});
+}
+
+// ── Staff Inbox ──
+async function loadInbox(){
+  const ls=await sbGet('lessons');
+  if(ls&&Array.isArray(ls))lessons=ls;
+  renderInbox();
+}
+
+function renderInbox(){
+  // Get unique weeks
+  const weeks=[...new Set(lessons.map(l=>l.week))].sort().reverse();
+  const wf=document.getElementById('week-filter');
+  wf.innerHTML='';
+  if(!selectedWeek&&weeks.length)selectedWeek=weeks[0];
+  weeks.forEach(w=>{
+    const c=document.createElement('div');
+    c.className='week-chip'+(w===selectedWeek?' active':'');
+    c.textContent=w;
+    c.onclick=()=>{selectedWeek=w;renderInbox();};
+    wf.appendChild(c);
+  });
+
+  const weekLessons=lessons.filter(l=>l.week===selectedWeek);
+  const content=document.getElementById('inbox-content');
+
+  if(!weekLessons.length){
+    content.innerHTML='<div class="empty-state">لا توجد ملخصات لهذا الأسبوع</div>';
+    document.getElementById('grouped-content').style.display='none';
+    return;
+  }
+
+  // Individual lessons
+  content.innerHTML=weekLessons.map(l=>`
+    <div class="lesson-card">
+      <div class="lesson-card-header">
+        <div class="lesson-group">${l.group}</div>
+        <div class="lesson-date">${new Date(l.date).toLocaleDateString('ar-BH',{weekday:'short',day:'numeric',month:'short'})}</div>
+      </div>
+      <div class="lesson-text">${l.content}</div>
+      ${l.hw?`<div class="lesson-hw">📚 الواجب: ${l.hw}</div>`:''}
+    </div>`).join('');
+
+  // Group by group name
+  const byGroup={};
+  weekLessons.forEach(l=>{
+    if(!byGroup[l.group])byGroup[l.group]=[];
+    byGroup[l.group].push(l);
+  });
+
+  const gl=document.getElementById('grouped-list');
+  gl.innerHTML='';
+  Object.entries(byGroup).forEach(([grp,ls])=>{
+    const combined=ls.map((l,i)=>`الحصة ${i+1} (${new Date(l.date).toLocaleDateString('ar-BH',{weekday:'short'})}):\n${l.content}`+(l.hw?`\nالواجب: ${l.hw}`:'') ).join('\n\n');
+    const div=document.createElement('div');
+    div.className='group-summary';
+    div.innerHTML=`
+      <div class="group-summary-header">
+        <div class="group-summary-name">${grp}</div>
+        <button class="btn-copy-group" onclick="copyText(this,'${btoa(encodeURIComponent(combined))}')">نسخ</button>
+      </div>
+      <div class="group-summary-text">${combined}</div>`;
+    gl.appendChild(div);
+  });
+  document.getElementById('grouped-content').style.display='block';
+}
+
+function copyText(btn,encoded){
+  const text=decodeURIComponent(atob(encoded));
+  navigator.clipboard.writeText(text).then(()=>{
+    btn.textContent='✓ تم';
+    setTimeout(()=>btn.textContent='نسخ',2000);
+  });
+}
+
+// ── Summary page ──
+function setType(t){
+  summaryType=t;
+  document.getElementById('btn-grp').className='tbtn'+(t==='group'?' on':'');
+  document.getElementById('btn-priv').className='tbtn'+(t==='private'?' on':'');
+  document.getElementById('group-card').style.display=t==='group'?'block':'none';
+  document.getElementById('private-card').style.display=t==='private'?'block':'none';
+}
+
+function filterStudents(){
+  const q=(document.getElementById('student-search')||{value:''}).value.trim();
+  const list=document.getElementById('student-list');
+  if(!list)return;
+  const filtered=q?privateStudents.filter(s=>s.includes(q)):privateStudents;
+  list.innerHTML='';
+  filtered.forEach(s=>{
+    const d=document.createElement('div');
+    d.className='student-item'+(s===selectedStudent?' selected':'');
+    d.textContent=s;
+    d.onclick=()=>{
+      selectedStudent=s;
+      document.getElementById('selected-display').textContent='✓ '+s;
+      document.getElementById('selected-display').style.display='block';
+      filterStudents();
+    };
+    list.appendChild(d);
+  });
+}
+
+function getSummaryName(){
+  return summaryType==='group'
+    ?document.getElementById('group-select').value||''
+    :selectedStudent||'';
+}
+
+function parseContent(text){
+  return text.split('\n').map(line=>{
+    const t=line.trim();
+    if(!t)return '<div style="height:8px"></div>';
+    return '<div class="sc-bullet">'+t+'</div>';
+  }).join('');
+}
+
+function generate(){
+  const dfrom=document.getElementById('dfrom').value.trim();
+  const dto=document.getElementById('dto').value.trim();
+  const period=dfrom&&dto?dfrom+' – '+dto:dfrom||'هذا الأسبوع';
+  const name=getSummaryName();
+  const content=document.getElementById('content').value.trim();
+  if(!content){alert('الرجاء لصق المحتوى');return;}
+  if(!name){alert('اختاري المجموعة أو الطالب');return;}
+  document.getElementById('sc-body').innerHTML=
+    '<div class="sc-title">ملخص دروس الأسبوع</div>'+
+    '<div class="sc-meta">'+period+'</div>'+
+    '<div class="sc-meta">'+name+'</div>'+
+    parseContent(content);
+  document.getElementById('preview-section').style.display='block';
+  document.getElementById('preview-section').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function goBack(){document.getElementById('preview-section').style.display='none';window.scrollTo({top:0,behavior:'smooth'});}
+
+async function savePDF(){
+  const btn=document.getElementById('btn-pdf');
+  btn.textContent='⏳...';btn.disabled=true;
+  const dfrom=document.getElementById('dfrom').value.trim();
+  const dto=document.getElementById('dto').value.trim();
+  const name=getSummaryName()||'';
+  const period=dfrom&&dto?dfrom+' - '+dto:dfrom||'';
+  const filename='ملخص الأسبوع'+(period?' '+period:'')+(name?' - '+name:'')+'.pdf';
+  try{
+    await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+    await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+    const canvas=await html2canvas(document.getElementById('summary-card'),{scale:3,useCORS:true,backgroundColor:'#ffffff',logging:false});
+    const {jsPDF}=window.jspdf;
+    const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+    const A4W=210,A4H=297,ratio=A4W/(canvas.width/3),scaledH=(canvas.height/3)*ratio;
+    pdf.addImage(canvas.toDataURL('image/jpeg',.97),'JPEG',0,0,A4W,Math.min(scaledH,A4H));
+    pdf.save(filename);
+  }catch(e){alert('خطأ: '+e.message);}
+  finally{btn.textContent='⬇ حفظ PDF';btn.disabled=false;}
+}
+
+// ── Management ──
+async function syncAll(){
+  document.getElementById('sync-status').textContent='⏳ جاري الحفظ...';
+  const ok1=await sbSet('summary_groups',groups);
+  const ok2=await sbSet('summary_students',privateStudents);
+  document.getElementById('sync-status').textContent=ok1&&ok2?'☁️ تم الحفظ ✓':'⚠️ خطأ';
+  buildAllSelects();
+}
+
+function renderMgmtGroups(){
+  const el=document.getElementById('groups-list');
+  el.innerHTML='';
+  groups.forEach((g,i)=>{
+    el.innerHTML+=`<div class="item-row"><span class="item-row-name">${g}</span><div class="item-row-actions"><button class="btn-edit" onclick="openModal('group','edit',${i})">تعديل</button><button class="btn-del" onclick="deleteItem('group',${i})">حذف</button></div></div>`;
+  });
+}
+
+function renderMgmtStudents(){
+  const q=(document.getElementById('mgmt-search')||{value:''}).value.trim();
+  const el=document.getElementById('students-list');
+  el.innerHTML='';
+  const list=q?privateStudents.map((s,i)=>({s,i})).filter(x=>x.s.includes(q)):privateStudents.map((s,i)=>({s,i}));
+  list.forEach(({s,i})=>{
+    el.innerHTML+=`<div class="item-row"><span class="item-row-name">${s}</span><div class="item-row-actions"><button class="btn-edit" onclick="openModal('student','edit',${i})">تعديل</button><button class="btn-del" onclick="deleteItem('student',${i})">حذف</button></div></div>`;
+  });
+}
+
+function openModal(type,mode,idx=-1){
+  modalMode=type+'-'+mode;editIndex=idx;
+  const titles={'group-add':'إضافة مجموعة','group-edit':'تعديل المجموعة','student-add':'إضافة طالب','student-edit':'تعديل الطالب'};
+  document.getElementById('modal-title').textContent=titles[modalMode];
+  document.getElementById('modal-input').value=mode==='edit'?(type==='group'?groups[idx]:privateStudents[idx]):'';
+  document.getElementById('modal').classList.add('open');
+  setTimeout(()=>document.getElementById('modal-input').focus(),100);
+}
+function closeModal(){document.getElementById('modal').classList.remove('open');}
+function saveModal(){
+  const val=document.getElementById('modal-input').value.trim();
+  if(!val){alert('اكتبي الاسم');return;}
+  if(modalMode==='group-add')groups.push(val);
+  else if(modalMode==='group-edit')groups[editIndex]=val;
+  else if(modalMode==='student-add')privateStudents.push(val);
+  else if(modalMode==='student-edit')privateStudents[editIndex]=val;
+  closeModal();buildAllSelects();renderMgmtGroups();renderMgmtStudents();
+  document.getElementById('sync-status').textContent='💾 تعديلات غير محفوظة';
+}
+function deleteItem(type,idx){
+  const name=type==='group'?groups[idx]:privateStudents[idx];
+  if(!confirm('حذف "'+name+'"؟'))return;
+  if(type==='group')groups.splice(idx,1);else privateStudents.splice(idx,1);
+  buildAllSelects();renderMgmtGroups();renderMgmtStudents();
+  document.getElementById('sync-status').textContent='💾 تعديلات غير محفوظة';
+}
+
+function loadScript(src){
+  return new Promise((res,rej)=>{
+    if(document.querySelector('script[src="'+src+'"]')){res();return;}
+    const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s);
+  });
+}
+
+init();
+</script>
+</body>
+</html>
